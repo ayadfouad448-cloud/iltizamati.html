@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#07090e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="التزاماتي" />
+    <title>التزاماتي | الانضباط والحماس والمحاسبة</title>
+
+    <!-- خط القاهرة العربي العصري -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- مكتبة Tailwind CSS للتنسيق -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        velvet: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#141a26',
+                            700: '#1e2636',
+                        },
+                        gold: {
+                            300: '#fde68a',
+                            400: '#fbbf24',
+                            500: '#d4af37',
+                            600: '#b48a1e',
+                        },
+                        neon: {
+                            cyan: '#22d3ee',
+                            blue: '#0ea5e9',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- مكتبة الأيقونات -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #07090e;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        input, textarea, select {
+            user-select: text;
+        }
+
+        /* خلفية التطبيق الهادئة والواضحة للقراءة */
+        #appBackdropLayer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        #appBackdropScrim {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            transition: background 0.4s ease;
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* بطاقات زجاجية فاخرة واضحة */
+        .lux-card {
+            background: rgba(13, 17, 26, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        html:not(.dark) .lux-card {
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #fbbf24 0%, #d4af37 55%, #b48a1e 100%);
+            color: #07090e;
+        }
+
+        .gold-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .flame-glow {
+            filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.65));
+            animation: pulseFlame 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseFlame {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        /* إخفاء شريط التمرير مع بقاء التمرير سلساً */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.35);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-zinc-900 dark:text-zinc-100 min-h-screen pb-28">
+
+    <!-- طبقات الخلفية -->
+    <div id="appBackdropLayer"></div>
+    <div id="appBackdropScrim"></div>
+
+    <!-- ========================================================== -->
+    <!-- شاشة قفل الأمان (PIN Lock Screen)                           -->
+    <!-- ========================================================== -->
+    <div id="pinLockOverlay" class="fixed inset-0 z-50 hidden bg-velvet-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-6">
+        <div class="lux-card w-full max-w-xs rounded-3xl p-6 border border-gold-500/40 text-center space-y-5 shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border-2 border-gold-400 shadow-lg">
+                <img id="lockScreenIconImg" alt="أيقونة التزاماتي" class="w-full h-full object-cover" />
+            </div>
+            <div>
+                <h2 id="pinScreenTitle" class="text-xl font-black text-gold-400">تطبيق التزاماتي محمي</h2>
+                <p id="pinScreenSubtitle" class="text-xs text-zinc-400 mt-1">أدخل الرمز السري المكون من 4 أرقام للمتابعة</p>
+            </div>
+
+            <!-- مؤشر النقاط الأربع -->
+            <div class="flex justify-center gap-3 py-2" dir="ltr">
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/60 transition-all"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/60 transition-all"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/60 transition-all"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/60 transition-all"></span>
+            </div>
+
+            <!-- لوحة الأرقام -->
+            <div class="grid grid-cols-3 gap-2.5 pt-1" dir="ltr">
+                <button type="button" data-pin-digit="1" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">1</button>
+                <button type="button" data-pin-digit="2" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">2</button>
+                <button type="button" data-pin-digit="3" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">3</button>
+                <button type="button" data-pin-digit="4" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">4</button>
+                <button type="button" data-pin-digit="5" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">5</button>
+                <button type="button" data-pin-digit="6" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">6</button>
+                <button type="button" data-pin-digit="7" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">7</button>
+                <button type="button" data-pin-digit="8" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">8</button>
+                <button type="button" data-pin-digit="9" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">9</button>
+                <button type="button" id="cancelPinSetupBtn" class="py-3.5 rounded-2xl bg-rose-500/15 text-rose-400 font-bold text-xs border border-rose-500/30 active:scale-95 transition">إلغاء</button>
+                <button type="button" data-pin-digit="0" class="pin-key py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-white font-black text-lg border border-white/10 active:scale-95 transition">0</button>
+                <button type="button" id="pinBackspaceBtn" class="py-3.5 rounded-2xl bg-velvet-800 hover:bg-velvet-700 text-gold-400 font-bold text-sm border border-white/10 flex items-center justify-center active:scale-95 transition">
+                    <i data-lucide="delete" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- هيكل التطبيق الرئيسي                                        -->
+    <!-- ========================================================== -->
+    <div class="app-shell">
+
+        <!-- شريط التنبيهات العائم (Toast) -->
+        <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 rounded-2xl lux-card border border-gold-400/50 shadow-2xl text-center text-xs font-extrabold text-gold-300 transition-all"></div>
+
+        <!-- الرأس العلوي (Header) -->
+        <header class="sticky top-0 z-30 lux-card border-b border-gold-500/25 px-4 py-3">
+            <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- أيقونة التطبيق الرسمية (على غرار أيقونة G أو f) -->
+                    <button type="button" id="openBrandSplashBtn" title="هوية وأيقونة تطبيق التزاماتي" class="w-11 h-11 rounded-2xl overflow-hidden border-2 border-gold-400/70 shadow-lg shrink-0 relative group transition hover:scale-105">
+                        <img id="headerBrandIconImg" alt="أيقونة التزاماتي" class="w-full h-full object-cover" />
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-black bg-gradient-to-l from-gold-400 via-amber-300 to-neon-cyan bg-clip-text text-transparent truncate">
+                                التزاماتي
+                            </h1>
+                            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                ● نشط
+                            </span>
+                        </div>
+                        <p id="headerDateText" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate"></p>
+                    </div>
+                </div>
+
+                <!-- مؤشرات سريعة: الحماس + النقاط + الثيم + القفل -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" data-go-tab="streak" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-500/15 border border-orange-500/35 text-orange-400 text-xs font-black">
+                        <span>🔥</span>
+                        <span id="headerStreakCount">0</span>
+                    </button>
+
+                    <button type="button" data-go-tab="rewards" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gold-500/15 border border-gold-500/35 text-gold-400 text-xs font-black">
+                        <span>👑</span>
+                        <span id="headerPointsCount">0</span>
+                    </button>
+
+                    <button type="button" id="headerThemeBtn" title="تبديل الوضع الليلي/النهاري" class="p-2 rounded-xl bg-velvet-800/80 text-gold-400 border border-white/10 hover:border-gold-400/40 transition">
+                        <i id="headerThemeIcon" data-lucide="sun" class="w-4 h-4"></i>
+                    </button>
+
+                    <button type="button" id="headerLockNowBtn" title="قفل التطبيق الآن" class="hidden p-2 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 transition">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- المحتوى الرئيسي للتبويبات -->
+        <main class="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+
+            <!-- ====================================================== -->
+            <!-- التبويب 1: المهام اليومية والمهام الثابتة (90 يوماً)   -->
+            <!-- ====================================================== -->
+            <section id="tab-tasks" class="tab-view space-y-5">
+
+                <!-- بطاقة مؤشر الإنجاز اليومي للحماس العام -->
+                <div class="lux-card rounded-3xl p-5 border border-gold-500/30 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-black text-gold-400">مؤشر إنجاز المهام اليومية</h2>
+                            <p id="dailyProgressHint" class="text-xs text-zinc-400">أنجز 75% من مهامك اليومية لإضافة يوم حماسة جديد 🔥</p>
+                        </div>
+                        <div class="text-left">
+                            <span id="dailyPercentBadge" class="text-2xl font-black text-neon-cyan">0%</span>
+                            <span id="dailyFractionText" class="block text-[11px] text-zinc-400">0 / 0 مهام</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-3 rounded-full bg-velvet-950 overflow-hidden border border-white/10">
+                        <div id="dailyProgressBar" class="h-full rounded-full bg-gradient-to-l from-gold-400 via-amber-400 to-neon-cyan transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- قسم المهام الإجبارية الثابتة (عهد الـ 90 يوماً - حماسة مستقلة بدون تجميد) -->
+                <div class="lux-card rounded-3xl p-5 border-2 border-gold-500/45 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-2xl bg-gold-500/20 border border-gold-400/50 text-gold-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-black text-gold-400">المهمتان الإجباريتان (عهد 90 يوماً)</h3>
+                                <p class="text-[11px] text-zinc-400">حماسة مستقلة لكل مهمة • بدون تجميد • تصفير فوري عند التفويت</p>
+                            </div>
+                        </div>
+                        <span id="pinnedCounterBadge" class="px-3 py-1 rounded-xl bg-gold-500/15 border border-gold-500/40 text-gold-300 text-xs font-black">
+                            0 / 2
+                        </span>
+                    </div>
+
+                    <!-- نموذج تثبيت مهمة إجبارية جديدة -->
+                    <form id="addPinnedTaskForm" class="flex gap-2">
+                        <input id="pinnedTaskInput" type="text" maxlength="90" placeholder="أضف مهمة إجبارية تقفل لمدة 90 يوماً..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-velvet-900/90 border border-gold-500/30 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400" />
+                        <button type="submit" class="px-4 py-2.5 rounded-2xl gold-btn font-black text-xs shrink-0 flex items-center gap-1 shadow">
+                            <i data-lucide="pin" class="w-4 h-4"></i>
+                            <span>تثبيت</span>
+                        </button>
+                    </form>
+
+                    <!-- قائمة المهام الإجبارية -->
+                    <div id="pinnedTasksList" class="space-y-3"></div>
+                </div>
+
+                <!-- قسم المهام اليومية العادية -->
+                <div class="lux-card rounded-3xl p-5 border border-white/10 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-black text-neon-cyan">قائمة مهام اليوم</h3>
+                        <span class="text-[11px] text-zinc-400">تُحتسب ضمن الحماس العام</span>
+                    </div>
+
+                    <!-- نموذج إضافة مهمة يومية -->
+                    <form id="addDailyTaskForm" class="space-y-2.5">
+                        <div class="flex gap-2">
+                            <input id="dailyTaskInput" type="text" maxlength="100" placeholder="اكتب التزاماً أو مهمة لليوم..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-velvet-900/90 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-neon-cyan" />
+                            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-neon-cyan text-velvet-950 font-black text-xs shrink-0 flex items-center gap-1 shadow hover:brightness-110 transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>إضافة</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="dailyTaskCategory" class="px-3 py-2 rounded-xl bg-velvet-900/80 border border-white/10 text-xs text-zinc-300 focus:outline-none">
+                                <option value="عبادة وروحانيات">🕌 عبادة وروحانيات</option>
+                                <option value="عمل ودراسة">💼 عمل ودراسة</option>
+                                <option value="صحة ورياضة">💪 صحة ورياضة</option>
+                                <option value="تطوير الذات">📚 تطوير الذات</option>
+                            </select>
+                            <select id="dailyTaskPoints" class="px-3 py-2 rounded-xl bg-velvet-900/80 border border-white/10 text-xs text-zinc-300 focus:outline-none">
+                                <option value="10">⭐ أولوية عادية (+10 نقاط)</option>
+                                <option value="20">🔥 أولوية عالية (+20 نقطة)</option>
+                                <option value="30">👑 هدف حاسم (+30 نقطة)</option>
+                            </select>
+                        </div>
+                    </form>
+
+                    <!-- قائمة المهام اليومية -->
+                    <div id="dailyTasksList" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ====================================================== -->
+            <!-- التبويب 2: نظام الحماس وتجميد الحماس (Streak & Freezes) -->
+            <!-- ====================================================== -->
+            <section id="tab-streak" class="tab-view hidden space-y-5">
+
+                <!-- بطاقة شعلة الحماس الرئيسية -->
+                <div class="lux-card rounded-3xl p-6 border border-orange-500/40 text-center space-y-4 shadow-2xl">
+                    <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-orange-500/25 to-gold-500/20 border border-orange-400/50 flex items-center justify-center text-5xl flame-glow">
+                        🔥
+                    </div>
+                    <div>
+                        <span class="text-xs font-extrabold text-orange-400">سلسلة الحماس المتواصلة</span>
+                        <h2 class="text-4xl font-black text-white mt-1"><span id="streakMainNumber">0</span> <span class="text-lg text-gold-400">يوم</span></h2>
+                        <p id="streakStatusMessage" class="text-xs text-zinc-400 mt-1">أنهِ 75% من مهامك اليومية اليوم لتسجيل يوم حماسة!</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <div class="p-3 rounded-2xl bg-velvet-900/85 border border-white/10">
+                            <span class="text-[11px] text-zinc-400 block">أطول سلسلة قياسية</span>
+                            <span id="streakBestNumber" class="text-lg font-black text-gold-400">0 يوم</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-velvet-900/85 border border-white/10">
+                            <span class="text-[11px] text-zinc-400 block">تجميد الحماس المتاح</span>
+                            <span id="freezeAvailableSummary" class="text-lg font-black text-neon-cyan">1 / 1 ❄️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نظام تجميد الحماس (3 خانات تصاعدية: البداية، شهر 30 يوم، 3 أشهر 90 يوم) -->
+                <div class="lux-card rounded-3xl p-5 border border-neon-cyan/35 space-y-4 shadow-xl">
+                    <div>
+                        <h3 class="text-base font-black text-neon-cyan">درع تجميد الحماس (Streak Freeze)</h3>
+                        <p class="text-xs text-zinc-400 mt-0.5">يحمي سلسلتك العامة تلقائياً إذا غبت يوماً واحداً (لا يشمل المهمتين الإجباريتين)</p>
+                    </div>
+
+                    <div id="freezeSlotsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- مختبر محاكاة الأيام والتجربة المباشرة -->
+                <div class="lux-card rounded-3xl p-5 border border-gold-500/30 space-y-3 shadow-xl">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="flask-conical" class="w-5 h-5 text-gold-400"></i>
+                        <h3 class="text-sm font-black text-gold-400">مختبر محاكاة الأيام والاختبار الفوري</h3>
+                    </div>
+                    <p class="text-[11px] text-zinc-400">اختبر كيف يتصرف التطبيق عند مرور الأيام، الغياب، الوصول لـ 30 و 90 يوماً، أو تفويت إحدى المهمتين الإجباريتين:</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" id="simCompleteDayBtn" class="p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-black text-right transition">
+                            ✅ محاكاة يوم ملتزم (+1 حماسة)
+                        </button>
+                        <button type="button" id="simMissDayBtn" class="p-3 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-xs font-black text-right transition">
+                            ❄️ محاكاة يوم غياب (اختبار التجميد والتصفير)
+                        </button>
+                        <button type="button" id="simReach30Btn" class="p-3 rounded-2xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 text-xs font-black text-right transition">
+                            🏅 الوصول لـ 30 يوماً (فتح التجميد 2)
+                        </button>
+                        <button type="button" id="simReach90Btn" class="p-3 rounded-2xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/35 text-purple-300 text-xs font-black text-right transition">
+                            👑 الوصول لـ 90 يوماً (فتح التجميد 3 + فك قفل العهد)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================== -->
+            <!-- التبويب 3: المحاسبة الذاتية اليومية                     -->
+            <!-- ====================================================== -->
+            <section id="tab-audit" class="tab-view hidden space-y-5">
+                <div class="lux-card rounded-3xl p-5 border border-gold-500/35 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-gold-500/15 border border-gold-500/40 text-gold-400 flex items-center justify-center">
+                            <i data-lucide="scale" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-black text-gold-400">جلسة المحاسبة الذاتية</h2>
+                            <p class="text-xs text-zinc-400">حاسب نفسك قبل أن تُحاسب • راجع التزاماتك وسجل تقييمك</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+                            <span id="auditCompletedCount" class="text-xl font-black text-emerald-400 block">0</span>
+                            <span class="text-[11px] text-zinc-400">مهام منجزة</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30">
+                            <span id="auditPendingCount" class="text-xl font-black text-rose-400 block">0</span>
+                            <span class="text-[11px] text-zinc-400">مهام متبقية</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-gold-500/10 border border-gold-500/30">
+                            <span id="auditGradeBadge" class="text-xl font-black text-gold-400 block">-</span>
+                            <span class="text-[11px] text-zinc-400">التقدير</span>
+                        </div>
+                    </div>
+
+                    <form id="saveAuditForm" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-300 mb-1.5">كيف تقيّم التزامك اليوم بصراحة؟</label>
+                            <textarea id="auditNoteInput" rows="3" placeholder="اكتب ما أنجزته بفخر، وما قصّرت فيه وكيف ستتداركه غداً..." class="w-full p-3.5 rounded-2xl bg-velvet-900/90 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-2xl gold-btn font-black text-sm shadow-lg transition">
+                            حفظ سجل المحاسبة لليوم
+                        </button>
+                    </form>
+                </div>
+
+                <!-- سجل المحاسبات السابقة -->
+                <div class="lux-card rounded-3xl p-5 border border-white/10 space-y-3 shadow-xl">
+                    <h3 class="text-sm font-black text-neon-cyan">أرشيف المحاسبة الذاتية</h3>
+                    <div id="auditHistoryList" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ====================================================== -->
+            <!-- التبويب 4: متجر المكافآت الشخصية                      -->
+            <!-- ====================================================== -->
+            <section id="tab-rewards" class="tab-view hidden space-y-5">
+                <div class="lux-card rounded-3xl p-5 border border-gold-500/40 flex items-center justify-between shadow-xl">
+                    <div>
+                        <span class="text-xs text-zinc-400">رصيد نقاطك المتاح للمكافآت</span>
+                        <h2 class="text-3xl font-black text-gold-400 mt-0.5"><span id="rewardsBalanceText">0</span> <span class="text-sm">نقطة</span></h2>
+                    </div>
+                    <div class="w-14 h-14 rounded-2xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-3xl">
+                        🏆
+                    </div>
+                </div>
+
+                <!-- إضافة مكافأة شخصية -->
+                <div class="lux-card rounded-3xl p-5 border border-white/10 space-y-3 shadow-xl">
+                    <h3 class="text-sm font-black text-neon-cyan">أضف مكافأة تحفّزك عند الوصول لهدفك</h3>
+                    <form id="addRewardForm" class="flex flex-col sm:flex-row gap-2">
+                        <input id="rewardTitleInput" type="text" placeholder="مثال: وجبة مفضلة، ساعة استرخاء، شراء كتاب..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-velvet-900/90 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold-400" />
+                        <div class="flex gap-2">
+                            <input id="rewardCostInput" type="number" min="10" step="10" value="50" class="w-24 px-3 py-2.5 rounded-2xl bg-velvet-900/90 border border-white/15 text-sm text-gold-400 font-black text-center focus:outline-none" />
+                            <button type="submit" class="px-4 py-2.5 rounded-2xl gold-btn font-black text-xs shrink-0">
+                                إضافة مكافأة
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- قائمة المكافآت -->
+                <div id="rewardsListContainer" class="space-y-3"></div>
+            </section>
+
+            <!-- ====================================================== -->
+            <!-- التبويب 5: الإعدادات والأمان والهوية                   -->
+            <!-- ====================================================== -->
+            <section id="tab-security" class="tab-view hidden space-y-5">
+
+                <!-- قسم تغيير خلفية المظهر تبع المهام والهوية -->
+                <div class="lux-card rounded-3xl p-5 border border-neon-cyan/35 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-2xl bg-neon-cyan/15 border border-neon-cyan/35 text-neon-cyan flex items-center justify-center shrink-0">
+                                <i data-lucide="image" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-black text-neon-cyan">تغيير خلفية المظهر تبع المهام</h3>
+                                <p id="bgModeSummaryText" class="text-xs text-zinc-400">أيقونة التزاماتي النيونية مفعّلة</p>
+                            </div>
+                        </div>
+
+                        <button type="button" id="toggleAutoBgBtn" class="px-3.5 py-2 rounded-xl text-xs font-black bg-velvet-800 text-zinc-200 border border-white/15 transition">
+                            تلقائي: متوقف
+                        </button>
+                    </div>
+
+                    <!-- معاينة الأيقونة الرسمية (مثل G / f) وشاشة الانطلاق -->
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-velvet-900/85 border border-gold-500/25">
+                        <div id="liveWallpaperPreview" class="w-16 h-16 rounded-2xl bg-cover bg-center border-2 border-gold-400/70 shrink-0 shadow-lg"></div>
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="activeWallpaperName" class="text-sm font-black text-gold-400 truncate">أيقونة التزاماتي النيونية (مثل G / f)</span>
+                                <button type="button" id="previewSplashFromSettingsBtn" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-gold-500/15 text-gold-300 border border-gold-500/35 hover:bg-gold-500/25 transition shrink-0">
+                                    عرض شاشة الانطلاق
+                                </button>
+                            </div>
+                            <span id="activeWallpaperHint" class="text-[11px] text-zinc-300 block leading-relaxed">
+                                تظهر صورتك كأيقونة التطبيق الرسمية في شاشة الانطلاق والهوية وعلى الشاشة الرئيسية عند التثبيت، مع واجهة مهام واضحة ومريحة للقراءة.
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 3 أنماط جاهزة -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" data-wallpaper-preset="neon_discipline" class="wallpaper-preset-btn p-2.5 rounded-xl text-xs font-extrabold border transition text-center">
+                            ⚡ هوية الأيقونة النيونية
+                        </button>
+                        <button type="button" data-wallpaper-preset="handwritten_note" class="wallpaper-preset-btn p-2.5 rounded-xl text-xs font-bold border transition text-center">
+                            📝 ورقة الالتزامات
+                        </button>
+                        <button type="button" data-wallpaper-preset="velvet_gold" class="wallpaper-preset-btn p-2.5 rounded-xl text-xs font-bold border transition text-center">
+                            👑 أسود مخملي وذهبي
+                        </button>
+                    </div>
+
+                    <!-- رفع صورة من الجهاز + استعادة الافتراضية -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label for="customWallpaperInput" class="cursor-pointer py-2.5 px-3 rounded-xl bg-neon-cyan/15 hover:bg-neon-cyan/25 border border-neon-cyan/40 text-neon-cyan text-xs font-black text-center flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>رفع صورة من الجهاز</span>
+                        </label>
+                        <input id="customWallpaperInput" type="file" accept="image/*" class="hidden" />
+
+                        <button type="button" id="resetDefaultWallpaperBtn" class="py-2.5 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/40 text-gold-300 text-xs font-black flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>استعادة الافتراضية</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- قسم الأمان والحماية برمز PIN -->
+                <div class="lux-card rounded-3xl p-5 border border-gold-500/35 space-y-4 shadow-xl">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-2xl bg-gold-500/15 border border-gold-500/40 text-gold-400 flex items-center justify-center">
+                                <i data-lucide="shield" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-black text-gold-400">الحماية والخصوصية (قفل PIN)</h3>
+                                <p id="pinStatusLabel" class="text-xs text-zinc-400">غير مفعّل • بياناتك محفوظة محلياً على جهازك فقط</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="setupPinBtn" class="flex-1 py-2.5 px-4 rounded-xl gold-btn font-black text-xs shadow">
+                            تعيين / تغيير الرمز السري
+                        </button>
+                        <button type="button" id="disablePinBtn" class="hidden py-2.5 px-4 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/35 font-black text-xs">
+                            إلغاء القفل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- قسم النسخ الاحتياطي وتثبيت التطبيق -->
+                <div class="lux-card rounded-3xl p-5 border border-white/10 space-y-3 shadow-xl">
+                    <h3 class="text-sm font-black text-neon-cyan">النسخ الاحتياطي ونقل البيانات بين الأجهزة</h3>
+                    <p class="text-xs text-zinc-400">جميع التزاماتك مخزنة بأمان داخل جهازك دون أي خوادم خارجية. يمكنك تصدير نسخة احتياطية واستعادتها في أي وقت:</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="exportDataBtn" class="py-2.5 px-3 rounded-xl bg-velvet-800 hover:bg-velvet-700 text-gold-300 border border-gold-500/30 text-xs font-black flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>تصدير نسخة احتياطية</span>
+                        </button>
+                        <label for="importDataInput" class="cursor-pointer py-2.5 px-3 rounded-xl bg-velvet-800 hover:bg-velvet-700 text-neon-cyan border border-neon-cyan/30 text-xs font-black flex items-center justify-center gap-1.5">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                            <span>استعادة نسخة</span>
+                        </label>
+                        <input id="importDataInput" type="file" accept=".json" class="hidden" />
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- شاشة الانطلاق والهوية الرسمية (App Splash & Brand Emblem) -->
+    <!-- ========================================================== -->
+    <div id="brandSplashModal" class="fixed inset-0 z-50 hidden bg-velvet-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="lux-card w-full max-w-sm rounded-3xl p-6 text-center space-y-5 shadow-2xl border border-gold-500/45">
+            <div class="w-28 h-28 mx-auto rounded-3xl overflow-hidden border-2 border-gold-400 shadow-2xl relative">
+                <img id="splashBrandIconImg" alt="شعار وأيقونة تطبيق التزاماتي" class="w-full h-full object-cover" />
+            </div>
+            <div class="space-y-1.5">
+                <span class="inline-block text-[11px] font-black px-3 py-0.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                    أيقونة وهوية تطبيق التزاماتي
+                </span>
+                <h2 class="text-2xl font-black text-white">التزاماتي</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    تماماً كأيقونة <strong class="text-gold-300">G</strong> أو <strong class="text-neon-cyan">f</strong> التي تمثل هوية التطبيق عند فتحه أو تثبيته على الشاشة الرئيسية، تم اعتماد هذا التصميم كرمز رسمي للتطبيق مع واجهة مهام واضحة ومريحة للقراءة.
+                </p>
+            </div>
+            <button type="button" id="closeBrandSplashBtn" class="w-full py-3 rounded-2xl gold-btn font-black text-sm shadow-lg transition">
+                الدخول إلى المهام
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- شريط التنقل السفلي (5 تبويبات)                              -->
+    <!-- ========================================================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 lux-card border-t border-gold-500/25 px-2 py-2">
+        <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1">
+            <button type="button" data-tab="tasks" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-gold-400 bg-gold-500/15 font-black transition">
+                <i data-lucide="check-square" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1">المهام</span>
+            </button>
+            <button type="button" data-tab="streak" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-200 font-bold transition">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1">الحماس</span>
+            </button>
+            <button type="button" data-tab="audit" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-200 font-bold transition">
+                <i data-lucide="scale" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1">المحاسبة</span>
+            </button>
+            <button type="button" data-tab="rewards" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-200 font-bold transition">
+                <i data-lucide="award" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1">المكافآت</span>
+            </button>
+            <button type="button" data-tab="security" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-200 font-bold transition">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1">الإعدادات</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================================== -->
+    <!-- المنطق البرمجي الكامل للتطبيق                              -->
+    <!-- ========================================================== -->
+    <script>
+        (function () {
+            const STORAGE_KEY = 'iltizamati_app_state_v4';
+            const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
+
+            // أيقونة الهوية النيونية السماوية والذهبية (SVG مدمج عالي الدقة)
+            const NEON_DISCIPLINE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <defs>
+                    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#07131f"/>
+                        <stop offset="50%" stop-color="#0a0f18"/>
+                        <stop offset="100%" stop-color="#171208"/>
+                    </linearGradient>
+                    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#22d3ee"/>
+                        <stop offset="55%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#fbbf24"/>
+                    </linearGradient>
+                    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+                        <feGaussianBlur stdDeviation="8" result="blur"/>
+                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+                <rect width="512" height="512" rx="110" fill="url(#bgGrad)"/>
+                <g stroke="#1e293b" stroke-width="1.5" opacity="0.55">
+                    <path d="M0 128H512M0 256H512M0 384H512M128 0V512M256 0V512M384 0V512"/>
+                </g>
+                <circle cx="256" cy="185" r="95" fill="none" stroke="url(#ringGrad)" stroke-width="14" filter="url(#glow)"/>
+                <path d="M214 186 L244 216 L302 154" fill="none" stroke="#22d3ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+                <path d="M135 445 C145 365 205 335 256 335 C307 335 367 365 377 445" fill="#090d14" stroke="url(#ringGrad)" stroke-width="6"/>
+                <circle cx="256" cy="295" r="46" fill="#090d14" stroke="url(#ringGrad)" stroke-width="5"/>
+                <circle cx="110" cy="230" r="14" fill="none" stroke="#22d3ee" stroke-width="4"/>
+                <circle cx="404" cy="230" r="14" fill="none" stroke="#fbbf24" stroke-width="4"/>
+            </svg>`;
+            const NEON_DISCIPLINE_DATA_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent(NEON_DISCIPLINE_SVG);
+
+            // أيقونة ورقة الالتزامات
+            const HANDWRITTEN_NOTE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="110" fill="#181510"/>
+                <rect x="76" y="64" width="360" height="384" rx="28" fill="#f8fafc"/>
+                <path d="M116 140H396M116 205H396M116 270H340M116 335H370" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+                <path d="M125 385 L155 415 L215 355" fill="none" stroke="#d4af37" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`;
+            const HANDWRITTEN_NOTE_DATA_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent(HANDWRITTEN_NOTE_SVG);
+
+            function getTodayKey(offsetDays = 0) {
+                const d = new Date();
+                d.setDate(d.getDate() + offsetDays);
+                return d.toISOString().split('T')[0];
+            }
+
+            // الحالة الافتراضية للتطبيق
+            const defaultState = {
+                lastActiveDate: getTodayKey(),
+                points: 40,
+                pinCode: null,
+                pinnedTasks: [
+                    {
+                        id: 'pin_1',
+                        title: 'صلاة الفجر في وقتها وقراءة ورد القرآن',
+                        completedToday: false,
+                        lockedUntil: Date.now() + NINETY_DAYS_MS,
+                        streak: 0,
+                        bestStreak: 0
+                    }
+                ],
+                dailyTasks: [
+                    { id: 't_1', title: 'إنجاز أهم مهمة عمل أو دراسة لمدة ساعة بتركيز', category: 'عمل ودراسة', points: 20, completed: false },
+                    { id: 't_2', title: 'ممارسة الرياضة أو المشي 30 دقيقة', category: 'صحة ورياضة', points: 10, completed: false }
+                ],
+                streak: {
+                    current: 0,
+                    best: 0,
+                    lastCreditedDate: null,
+                    freezesUsed: 0
+                },
+                audits: [],
+                rewards: [
+                    { id: 'r_1', title: 'كوب قهوة مختصة أو مشروب مفضل', cost: 40 },
+                    { id: 'r_2', title: 'ساعة ترفيه بدون أي تأنيب ضمير', cost: 80 },
+                    { id: 'r_3', title: 'وجبة عشاء مميزة كمكافأة أسبوعية', cost: 150 }
+                ],
+                appearance: {
+                    darkMode: true,
+                    wallpaperPreset: 'neon_discipline',
+                    autoByTasks: false,
+                    customImageDataUrl: null
+                }
+            };
+
+            let state = loadState();
+            let pinBuffer = '';
+            let pinMode = 'unlock'; // 'unlock' | 'setup'
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...defaultState,
+                        ...parsed,
+                        streak: { ...defaultState.streak, ...(parsed.streak || {}) },
+                        appearance: { ...defaultState.appearance, ...(parsed.appearance || {}) },
+                        pinnedTasks: Array.isArray(parsed.pinnedTasks) ? parsed.pinnedTasks : defaultState.pinnedTasks,
+                        dailyTasks: Array.isArray(parsed.dailyTasks) ? parsed.dailyTasks : defaultState.dailyTasks,
+                        audits: Array.isArray(parsed.audits) ? parsed.audits : [],
+                        rewards: Array.isArray(parsed.rewards) ? parsed.rewards : defaultState.rewards
+                    };
+                } catch (_) {
+                    return JSON.parse(JSON.stringify(defaultState));
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (_) {
+                    showToast('تنبيه: مساحة التخزين ممتلئة، حاول استخدام صورة أصغر.');
+                }
+            }
+
+            function showToast(msg) {
+                const banner = document.getElementById('toastBanner');
+                if (!banner) return;
+                banner.textContent = msg;
+                banner.classList.remove('hidden');
+                clearTimeout(banner._timer);
+                banner._timer = setTimeout(() => {
+                    banner.classList.add('hidden');
+                }, 3400);
+            }
+
+            function refreshIcons() {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            }
+
+            // حساب سعة تجميد الحماس (1 في البداية، 2 عند 30 يوم، 3 عند 90 يوم)
+            function getUnlockedFreezeSlots() {
+                const refStreak = Math.max(state.streak.current, state.streak.best);
+                if (refStreak >= 90) return 3;
+                if (refStreak >= 30) return 2;
+                return 1;
+            }
+
+            function getAvailableFreezes() {
+                return Math.max(0, getUnlockedFreezeSlots() - (state.streak.freezesUsed || 0));
+            }
+
+            // تجديد اليوم عند فتح التطبيق في يوم جديد
+            function checkDailyRollover() {
+                const today = getTodayKey();
+                if (state.lastActiveDate === today) return;
+
+                const yesterday = getTodayKey(-1);
+                const missedDays = state.lastActiveDate !== yesterday;
+
+                // 1. تقييم المهمتين الإجباريتين: بدون تجميد، تصفير فوري إذا لم تُنجز أو فات يوم
+                state.pinnedTasks.forEach((pt) => {
+                    if (!pt.completedToday || missedDays) {
+                        pt.streak = 0;
+                    }
+                    pt.completedToday = false;
+                });
+
+                // 2. تقييم الحماس العام للتطبيق
+                if (state.streak.current > 0 && state.streak.lastCreditedDate !== yesterday) {
+                    const avail = getAvailableFreezes();
+                    if (!missedDays && avail > 0) {
+                        state.streak.freezesUsed += 1;
+                        showToast('❄️ تم استخدام درع تجميد الحماس لحماية سلسلتك العامة!');
+                    } else {
+                        state.streak.current = 0;
+                    }
+                }
+
+                // 3. إعادة تعيين المهام اليومية
+                state.dailyTasks.forEach((t) => {
+                    t.completed = false;
+                });
+
+                state.lastActiveDate = today;
+                saveState();
+            }
+
+            // إحصائيات المهام اليومية (خاصة بالحماس العام فقط)
+            function getDailyStats() {
+                const total = state.dailyTasks.length;
+                const completed = state.dailyTasks.filter((t) => t.completed).length;
+                const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+                return { total, completed, percent };
+            }
+
+            function evaluateGeneralStreakForToday() {
+                const today = getTodayKey();
+                const { total, percent } = getDailyStats();
+                if (total > 0 && percent >= 75 && state.streak.lastCreditedDate !== today) {
+                    state.streak.current += 1;
+                    state.streak.lastCreditedDate = today;
+                    if (state.streak.current > state.streak.best) {
+                        state.streak.best = state.streak.current;
+                    }
+                    showToast(`🔥 رائع! أتممت ${percent}% من مهامك وأُضيف يوم حماسة جديد (${state.streak.current} يوم)!`);
+                }
+            }
+
+            // --- المظهر والأيقونة الرسمية ---
+            function getActiveBrandIconSrc() {
+                if (state.appearance.wallpaperPreset === 'custom' && state.appearance.customImageDataUrl) {
+                    return state.appearance.customImageDataUrl;
+                }
+                if (state.appearance.wallpaperPreset === 'handwritten_note') {
+                    return HANDWRITTEN_NOTE_DATA_URI;
+                }
+                return NEON_DISCIPLINE_DATA_URI;
+            }
+
+            function applyAppearanceAndWallpaper() {
+                const html = document.documentElement;
+                const themeIcon = document.getElementById('headerThemeIcon');
+                if (state.appearance.darkMode) {
+                    html.classList.add('dark');
+                    if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+                } else {
+                    html.classList.remove('dark');
+                    if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+                }
+
+                const brandIconSrc = getActiveBrandIconSrc();
+                const headerIconImg = document.getElementById('headerBrandIconImg');
+                const splashIconImg = document.getElementById('splashBrandIconImg');
+                const lockIconImg = document.getElementById('lockScreenIconImg');
+                if (headerIconImg) headerIconImg.src = brandIconSrc;
+                if (splashIconImg) splashIconImg.src = brandIconSrc;
+                if (lockIconImg) lockIconImg.src = brandIconSrc;
+
+                const backdropEl = document.getElementById('appBackdropLayer');
+                const scrimEl = document.getElementById('appBackdropScrim');
+                const previewEl = document.getElementById('liveWallpaperPreview');
+                const nameEl = document.getElementById('activeWallpaperName');
+                const hintEl = document.getElementById('activeWallpaperHint');
+                const summaryEl = document.getElementById('bgModeSummaryText');
+                const autoBtn = document.getElementById('toggleAutoBgBtn');
+
+                const { percent } = getDailyStats();
+                let cssBg = 'radial-gradient(circle at 50% 12%, rgba(34,211,238,0.14), transparent 48%), radial-gradient(circle at 80% 78%, rgba(212,175,55,0.12), transparent 52%), linear-gradient(180deg, #090e17 0%, #07090e 100%)';
+                let label = 'أيقونة التزاماتي النيونية (مثل G / f)';
+                let hint = 'تظهر صورتك كأيقونة التطبيق الرسمية في شاشة الانطلاق والهوية وعلى الشاشة الرئيسية عند التثبيت، مع واجهة مهام واضحة ومريحة للقراءة.';
+
+                if (state.appearance.autoByTasks) {
+                    if (percent === 100) {
+                        cssBg = 'radial-gradient(circle at 50% 15%, rgba(251,191,36,0.24), transparent 52%), linear-gradient(180deg, #0d111a 0%, #07090e 100%)';
+                        label = `تلقائي (${percent}%): إنجاز كامل • توهج ذهبي`;
+                    } else if (percent >= 75) {
+                        cssBg = 'radial-gradient(circle at 50% 15%, rgba(249,115,22,0.22), transparent 52%), linear-gradient(180deg, #0d1018 0%, #07090e 100%)';
+                        label = `تلقائي (${percent}%): عتبة الحماس • شعلة نشطة`;
+                    } else if (percent > 0) {
+                        cssBg = 'radial-gradient(circle at 50% 15%, rgba(34,211,238,0.20), transparent 52%), linear-gradient(180deg, #08121c 0%, #07090e 100%)';
+                        label = `تلقائي (${percent}%): تقدم مستمر • تركيز سماوي`;
+                    } else {
+                        cssBg = 'radial-gradient(circle at 50% 15%, rgba(34,211,238,0.14), transparent 50%), linear-gradient(180deg, #090e17 0%, #07090e 100%)';
+                        label = `تلقائي (${percent}%): بداية اليوم • هوية الأيقونة`;
+                    }
+                    hint = 'تتبدل إضاءة خلفية المهام تلقائياً حسب نسبة إنجازك مع بقاء الأيقونة الرسمية واضحة.';
+                } else if (state.appearance.wallpaperPreset === 'custom' && state.appearance.customImageDataUrl) {
+                    cssBg = 'radial-gradient(circle at 50% 15%, rgba(34,211,238,0.16), transparent 50%), linear-gradient(180deg, #090e17 0%, #07090e 100%)';
+                    label = 'أيقونة مخصصة من الجهاز';
+                    hint = 'تم اعتماد صورتك كأيقونة للتطبيق وحفظها محلياً على جهازك.';
+                } else if (state.appearance.wallpaperPreset === 'handwritten_note') {
+                    cssBg = 'radial-gradient(circle at 50% 15%, rgba(212,175,55,0.16), transparent 50%), linear-gradient(180deg, #0c1018 0%, #07090e 100%)';
+                    label = 'أيقونة وهوية ورقة الالتزامات';
+                    hint = 'تعرض ورقة الالتزامات في الأيقونة وشاشة الانطلاق مع إبقاء واجهة المهام سهلة القراءة.';
+                } else if (state.appearance.wallpaperPreset === 'velvet_gold') {
+                    cssBg = 'radial-gradient(circle at 50% 18%, rgba(212,175,55,0.20), transparent 55%), linear-gradient(180deg, #0b0e14 0%, #07090e 100%)';
+                    label = 'أسود مخملي وذهبي ملكي';
+                    hint = 'مظهر داكن هادئ بلمسات ذهبية مع الحفاظ على أيقونة التزاماتي النيونية.';
+                }
+
+                if (backdropEl) backdropEl.style.backgroundImage = cssBg;
+                if (previewEl) previewEl.style.backgroundImage = `url("${brandIconSrc}")`;
+                if (scrimEl) {
+                    scrimEl.style.background = state.appearance.darkMode
+                        ? 'linear-gradient(to bottom, rgba(7,9,14,0.25), rgba(7,9,14,0.55))'
+                        : 'linear-gradient(to bottom, rgba(250,250,249,0.72), rgba(250,250,249,0.90))';
+                }
+                if (nameEl) nameEl.textContent = label;
+                if (hintEl) hintEl.textContent = hint;
+                if (summaryEl) summaryEl.textContent = state.appearance.autoByTasks ? `الوضع التلقائي نشط (${percent}%)` : label;
+
+                if (autoBtn) {
+                    if (state.appearance.autoByTasks) {
+                        autoBtn.textContent = 'تلقائي: مفعّل';
+                        autoBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-black gold-btn shadow transition';
+                    } else {
+                        autoBtn.textContent = 'تلقائي: متوقف';
+                        autoBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-black bg-velvet-800 text-zinc-200 border border-white/15 transition';
+                    }
+                }
+
+                document.querySelectorAll('.wallpaper-preset-btn').forEach((btn) => {
+                    const isActive = !state.appearance.autoByTasks && btn.dataset.wallpaperPreset === state.appearance.wallpaperPreset;
+                    btn.className = isActive
+                        ? 'wallpaper-preset-btn p-2.5 rounded-xl text-xs font-black gold-btn border border-gold-300 shadow transition text-center'
+                        : 'wallpaper-preset-btn p-2.5 rounded-xl text-xs font-bold bg-velvet-800/80 text-zinc-300 border border-white/10 hover:border-gold-500/40 transition text-center';
+                });
+            }
+
+            // --- رسم واجهات التطبيق ---
+            function renderAll() {
+                const dateEl = document.getElementById('headerDateText');
+                if (dateEl) {
+                    dateEl.textContent = new Date().toLocaleDateString('ar-SA', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                }
+
+                document.getElementById('headerStreakCount').textContent = state.streak.current;
+                document.getElementById('headerPointsCount').textContent = state.points;
+
+                // مؤشر الإنجاز اليومي
+                const { total, completed, percent } = getDailyStats();
+                document.getElementById('dailyPercentBadge').textContent = `${percent}%`;
+                document.getElementById('dailyFractionText').textContent = `${completed} / ${total} مهام`;
+                document.getElementById('dailyProgressBar').style.width = `${percent}%`;
+
+                renderPinnedTasks();
+                renderDailyTasks();
+                renderStreakTab();
+                renderAuditTab();
+                renderRewardsTab();
+                renderSecurityTab();
+                applyAppearanceAndWallpaper();
+                refreshIcons();
+            }
+
+            function renderPinnedTasks() {
+                const container = document.getElementById('pinnedTasksList');
+                const badge = document.getElementById('pinnedCounterBadge');
+                badge.textContent = `${state.pinnedTasks.length} / 2`;
+
+                if (state.pinnedTasks.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-3">لم تقم بتثبيت أي مهمة إجبارية بعد. يمكنك تثبيت مهمتين كحد أقصى لمدة 90 يوماً.</p>`;
+                    return;
+                }
+
+                container.innerHTML = state.pinnedTasks.map((task, idx) => {
+                    const remainingMs = Math.max(0, task.lockedUntil - Date.now());
+                    const remainingDays = Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
+                    const isLocked = remainingDays > 0;
+
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-velvet-900/90 border ${task.completedToday ? 'border-emerald-500/45' : 'border-gold-500/35'} space-y-2.5 transition">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <button type="button" data-toggle-pinned="${task.id}" class="flex items-start gap-3 text-right flex-1">
+                                    <span class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center border ${task.completedToday ? 'bg-emerald-500 border-emerald-400 text-velvet-950' : 'border-gold-400/60 text-transparent'} transition shrink-0">
+                                        ✓
+                                    </span>
+                                    <div class="min-w-0">
+                                        <span class="text-sm font-black block ${task.completedToday ? 'line-through text-zinc-400' : 'text-white'}">${escapeHtml(task.title)}</span>
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-gold-300 mt-1">
+                                            ${isLocked ? `🔒 مقفلة لمدة 90 يوماً • متبقي ${remainingDays} يوم` : '🔓 انتهت مدة الـ 90 يوماً (متاحة للتغيير)'}
+                                        </span>
+                                    </div>
+                                </button>
+
+                                <button type="button" data-remove-pinned="${task.id}" class="p-1.5 rounded-lg ${isLocked ? 'bg-zinc-800/80 text-zinc-500' : 'bg-rose-500/20 text-rose-400'} text-xs shrink-0" title="${isLocked ? 'مقفلة لمدة 90 يوماً' : 'إزالة المهمة'}">
+                                    <i data-lucide="${isLocked ? 'lock' : 'trash-2'}" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <!-- شريط الحماسة المستقلة للمهمة الإجبارية -->
+                            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-velvet-950/90 border border-orange-500/25 text-[11px]">
+                                <span class="font-black text-orange-400">🔥 حماسة المهمة ${idx + 1}: ${task.streak} يوم</span>
+                                <span class="text-zinc-400">بدون تجميد • الأعلى: ${task.bestStreak} يوم</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderDailyTasks() {
+                const container = document.getElementById('dailyTasksList');
+                if (state.dailyTasks.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-4">لا توجد مهام يومية حالياً. أضف أول مهمة من النموذج أعلاه!</p>`;
+                    return;
+                }
+
+                container.innerHTML = state.dailyTasks.map((task) => `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-velvet-900/85 border ${task.completed ? 'border-emerald-500/35 opacity-80' : 'border-white/10'} transition">
+                        <button type="button" data-toggle-daily="${task.id}" class="flex items-center gap-3 text-right flex-1 min-w-0">
+                            <span class="w-6 h-6 rounded-lg flex items-center justify-center border ${task.completed ? 'bg-neon-cyan border-neon-cyan text-velvet-950 font-black' : 'border-zinc-500 text-transparent'} shrink-0 transition">
+                                ✓
+                            </span>
+                            <div class="min-w-0">
+                                <span class="text-sm font-bold block truncate ${task.completed ? 'line-through text-zinc-400' : 'text-zinc-100'}">${escapeHtml(task.title)}</span>
+                                <span class="text-[10px] text-zinc-400">${escapeHtml(task.category)} • <strong class="text-gold-400">+${task.points} نقطة</strong></span>
+                            </div>
+                        </button>
+
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" data-pin-from-daily="${task.id}" title="تثبيت كمهمة إجبارية لمدة 90 يوماً" class="p-1.5 rounded-lg bg-gold-500/15 text-gold-400 hover:bg-gold-500/25 transition">
+                                <i data-lucide="pin" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" data-delete-daily="${task.id}" title="حذف المهمة" class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function renderStreakTab() {
+                document.getElementById('streakMainNumber').textContent = state.streak.current;
+                document.getElementById('streakBestNumber').textContent = `${state.streak.best} يوم`;
+                const unlocked = getUnlockedFreezeSlots();
+                const available = getAvailableFreezes();
+                document.getElementById('freezeAvailableSummary').textContent = `${available} / ${unlocked} ❄️`;
+
+                const slots = [
+                    { num: 1, title: 'التجميد الأول', req: 'متاح منذ البداية', unlocked: unlocked >= 1 },
+                    { num: 2, title: 'التجميد الثاني', req: 'التزام 30 يوماً', unlocked: unlocked >= 2 },
+                    { num: 3, title: 'التجميد الثالث', req: 'التزام 90 يوماً', unlocked: unlocked >= 3 }
+                ];
+
+                const container = document.getElementById('freezeSlotsContainer');
+                container.innerHTML = slots.map((s) => {
+                    const isReady = s.unlocked && available >= s.num;
+                    return `
+                        <div class="p-3.5 rounded-2xl border ${s.unlocked ? 'bg-sky-500/10 border-sky-400/40' : 'bg-velvet-900/70 border-white/10 opacity-65'} text-center space-y-1">
+                            <div class="text-2xl">${s.unlocked ? (isReady ? '❄️' : '🛡️') : '🔒'}</div>
+                            <div class="text-xs font-black ${s.unlocked ? 'text-sky-300' : 'text-zinc-400'}">${s.title}</div>
+                            <div class="text-[10px] text-zinc-400">${s.unlocked ? (isReady ? 'جاهز للحماية' : 'مُستخدم') : s.req}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderAuditTab() {
+                const { total, completed, percent } = getDailyStats();
+                const pending = total - completed;
+                document.getElementById('auditCompletedCount').textContent = completed;
+                document.getElementById('auditPendingCount').textContent = pending;
+
+                let grade = 'ضعيف';
+                if (total === 0) grade = '-';
+                else if (percent === 100) grade = 'ممتاز 👑';
+                else if (percent >= 75) grade = 'جيد جداً 🔥';
+                else if (percent >= 50) grade = 'متوسط';
+                document.getElementById('auditGradeBadge').textContent = grade;
+
+                const listEl = document.getElementById('auditHistoryList');
+                if (state.audits.length === 0) {
+                    listEl.innerHTML = `<p class="text-xs text-zinc-400 text-center py-3">لا توجد سجلات محاسبة محفوظة بعد.</p>`;
+                    return;
+                }
+
+                listEl.innerHTML = state.audits.slice(0, 10).map((a) => `
+                    <div class="p-3.5 rounded-2xl bg-velvet-900/85 border border-white/10 space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-black text-gold-400">${escapeHtml(a.date)}</span>
+                            <span class="text-neon-cyan font-bold">الإنجاز: ${a.percent}%</span>
+                        </div>
+                        <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(a.note)}</p>
+                    </div>
+                `).join('');
+            }
+
+            function renderRewardsTab() {
+                document.getElementById('rewardsBalanceText').textContent = state.points;
+                const container = document.getElementById('rewardsListContainer');
+
+                if (state.rewards.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-4">أضف مكافآتك الخاصة أعلاه لتحفز نفسك على الإنجاز.</p>`;
+                    return;
+                }
+
+                container.innerHTML = state.rewards.map((r) => {
+                    const canAfford = state.points >= r.cost;
+                    return `
+                        <div class="lux-card rounded-2xl p-4 border ${canAfford ? 'border-gold-500/45' : 'border-white/10'} flex items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-black text-white">${escapeHtml(r.title)}</h4>
+                                <span class="text-xs font-bold text-gold-400">التكلفة: ${r.cost} نقطة</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" data-claim-reward="${r.id}" class="px-3.5 py-2 rounded-xl text-xs font-black ${canAfford ? 'gold-btn shadow' : 'bg-velvet-800 text-zinc-500 cursor-not-allowed'}">
+                                    استبدال
+                                </button>
+                                <button type="button" data-delete-reward="${r.id}" class="p-2 rounded-xl bg-rose-500/15 text-rose-400">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderSecurityTab() {
+                const statusEl = document.getElementById('pinStatusLabel');
+                const disableBtn = document.getElementById('disablePinBtn');
+                const headerLockBtn = document.getElementById('headerLockNowBtn');
+
+                if (state.pinCode) {
+                    statusEl.textContent = 'مفعّل ومؤمّن برمز سري من 4 أرقام 🔒';
+                    disableBtn.classList.remove('hidden');
+                    headerLockBtn.classList.remove('hidden');
+                } else {
+                    statusEl.textContent = 'غير مفعّل • بياناتك محفوظة محلياً على جهازك فقط';
+                    disableBtn.classList.add('hidden');
+                    headerLockBtn.classList.add('hidden');
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            // --- شاشة قفل PIN ---
+            function openPinOverlay(mode) {
+                pinMode = mode;
+                pinBuffer = '';
+                updatePinDots();
+                const titleEl = document.getElementById('pinScreenTitle');
+                const subEl = document.getElementById('pinScreenSubtitle');
+                const cancelBtn = document.getElementById('cancelPinSetupBtn');
+
+                if (mode === 'setup') {
+                    titleEl.textContent = 'تعيين رمز سري جديد';
+                    subEl.textContent = 'أدخل 4 أرقام لحماية تطبيق التزاماتي';
+                    cancelBtn.classList.remove('invisible');
+                } else {
+                    titleEl.textContent = 'تطبيق التزاماتي محمي';
+                    subEl.textContent = 'أدخل الرمز السري المكون من 4 أرقام';
+                    cancelBtn.classList.add('invisible');
+                }
+                document.getElementById('pinLockOverlay').classList.remove('hidden');
+                refreshIcons();
+            }
+
+            function updatePinDots() {
+                document.querySelectorAll('.pin-dot').forEach((dot, idx) => {
+                    if (idx < pinBuffer.length) {
+                        dot.classList.add('bg-gold-400', 'scale-110');
+                    } else {
+                        dot.classList.remove('bg-gold-400', 'scale-110');
+                    }
+                });
+            }
+
+            function handlePinDigit(digit) {
+                if (pinBuffer.length >= 4) return;
+                pinBuffer += digit;
+                updatePinDots();
+
+                if (pinBuffer.length === 4) {
+                    setTimeout(() => {
+                        if (pinMode === 'setup') {
+                            state.pinCode = pinBuffer;
+                            saveState();
+                            document.getElementById('pinLockOverlay').classList.add('hidden');
+                            showToast('🔒 تم تفعيل قفل الأمان بنجاح!');
+                            renderAll();
+                        } else {
+                            if (pinBuffer === state.pinCode) {
+                                document.getElementById('pinLockOverlay').classList.add('hidden');
+                                showToast('🔓 أهلاً بك في التزاماتي');
+                            } else {
+                                showToast('❌ الرمز السري غير صحيح، حاول مجدداً');
+                                pinBuffer = '';
+                                updatePinDots();
+                            }
+                        }
+                    }, 150);
+                }
+            }
+
+            // --- التنقل بين التبويبات ---
+            function switchTab(tabName) {
+                document.querySelectorAll('.tab-view').forEach((sec) => {
+                    sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+                });
+
+                document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+                    const active = btn.dataset.tab === tabName;
+                    btn.className = active
+                        ? 'nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-gold-400 bg-gold-500/15 font-black transition'
+                        : 'nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-200 font-bold transition';
+                });
+                refreshIcons();
+            }
+
+            // --- ربط كافة الأحداث والأزرار ---
+            function attachEvents() {
+                // شاشة الانطلاق والهوية الرسمية
+                const openSplash = () => {
+                    applyAppearanceAndWallpaper();
+                    document.getElementById('brandSplashModal').classList.remove('hidden');
+                    refreshIcons();
+                };
+                const closeSplash = () => {
+                    document.getElementById('brandSplashModal').classList.add('hidden');
+                };
+                document.getElementById('openBrandSplashBtn').addEventListener('click', openSplash);
+                document.getElementById('previewSplashFromSettingsBtn').addEventListener('click', openSplash);
+                document.getElementById('closeBrandSplashBtn').addEventListener('click', closeSplash);
+
+                // التنقل السفلي وأزرار الرأس
+                document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+                document.querySelectorAll('[data-go-tab]').forEach((btn) => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.goTab));
+                });
+
+                // تبديل الوضع الليلي/النهاري
+                document.getElementById('headerThemeBtn').addEventListener('click', () => {
+                    state.appearance.darkMode = !state.appearance.darkMode;
+                    saveState();
+                    applyAppearanceAndWallpaper();
+                    refreshIcons();
+                });
+
+                // إضافة مهمة إجبارية مثبتة (بحد أقصى 2 لمدة 90 يوماً)
+                document.getElementById('addPinnedTaskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const input = document.getElementById('pinnedTaskInput');
+                    const title = input.value.trim();
+                    if (!title) return;
+                    if (state.pinnedTasks.length >= 2) {
+                        showToast('⚠️ الحد الأقصى للمهام الإجبارية هو مهمتان فقط لمدة 90 يوماً.');
+                        return;
+                    }
+                    state.pinnedTasks.push({
+                        id: 'pin_' + Date.now(),
+                        title,
+                        completedToday: false,
+                        lockedUntil: Date.now() + NINETY_DAYS_MS,
+                        streak: 0,
+                        bestStreak: 0
+                    });
+                    input.value = '';
+                    saveState();
+                    renderAll();
+                    showToast('🔒 تم تثبيت المهمة الإجبارية لمدة 90 يوماً!');
+                });
+
+                // أحداث المهام الإجبارية (إنجاز / محاولة حذف)
+                document.getElementById('pinnedTasksList').addEventListener('click', (e) => {
+                    const toggleBtn = e.target.closest('[data-toggle-pinned]');
+                    if (toggleBtn) {
+                        const task = state.pinnedTasks.find((t) => t.id === toggleBtn.dataset.togglePinned);
+                        if (!task) return;
+                        task.completedToday = !task.completedToday;
+                        if (task.completedToday) {
+                            task.streak += 1;
+                            if (task.streak > task.bestStreak) task.bestStreak = task.streak;
+                            state.points += 15;
+                            showToast(`🔥 أحسنت! ارتفعت حماسة هذه المهمة إلى ${task.streak} يوم (+15 نقطة)`);
+                        } else {
+                            task.streak = Math.max(0, task.streak - 1);
+                            state.points = Math.max(0, state.points - 15);
+                        }
+                        saveState();
+                        renderAll();
+                        return;
+                    }
+
+                    const removeBtn = e.target.closest('[data-remove-pinned]');
+                    if (removeBtn) {
+                        const idx = state.pinnedTasks.findIndex((t) => t.id === removeBtn.dataset.removePinned);
+                        if (idx === -1) return;
+                        const task = state.pinnedTasks[idx];
+                        const remainingDays = Math.ceil((task.lockedUntil - Date.now()) / (24 * 60 * 60 * 1000));
+                        if (remainingDays > 0) {
+                            showToast(`🔒 هذه المهمة عهد ثابت لمدة 90 يوماً! متبقي ${remainingDays} يوماً لفك قفلها.`);
+                            return;
+                        }
+                        state.pinnedTasks.splice(idx, 1);
+                        saveState();
+                        renderAll();
+                        showToast('تمت إزالة المهمة بعد انتهاء مدة الـ 90 يوماً.');
+                    }
+                });
+
+                // إضافة مهمة يومية
+                document.getElementById('addDailyTaskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const input = document.getElementById('dailyTaskInput');
+                    const title = input.value.trim();
+                    if (!title) return;
+                    const category = document.getElementById('dailyTaskCategory').value;
+                    const points = parseInt(document.getElementById('dailyTaskPoints').value, 10) || 10;
+
+                    state.dailyTasks.unshift({
+                        id: 't_' + Date.now(),
+                        title,
+                        category,
+                        points,
+                        completed: false
+                    });
+                    input.value = '';
+                    saveState();
+                    renderAll();
+                });
+
+                // أحداث المهام اليومية
+                document.getElementById('dailyTasksList').addEventListener('click', (e) => {
+                    const toggleBtn = e.target.closest('[data-toggle-daily]');
+                    if (toggleBtn) {
+                        const task = state.dailyTasks.find((t) => t.id === toggleBtn.dataset.toggleDaily);
+                        if (!task) return;
+                        task.completed = !task.completed;
+                        state.points = Math.max(0, state.points + (task.completed ? task.points : -task.points));
+                        evaluateGeneralStreakForToday();
+                        saveState();
+                        renderAll();
+                        return;
+                    }
+
+                    const pinBtn = e.target.closest('[data-pin-from-daily]');
+                    if (pinBtn) {
+                        if (state.pinnedTasks.length >= 2) {
+                            showToast('⚠️ لديك مهمتان إجباريتان بالفعل (الحد الأقصى 2).');
+                            return;
+                        }
+                        const idx = state.dailyTasks.findIndex((t) => t.id === pinBtn.dataset.pinFromDaily);
+                        if (idx === -1) return;
+                        const [moved] = state.dailyTasks.splice(idx, 1);
+                        state.pinnedTasks.push({
+                            id: 'pin_' + Date.now(),
+                            title: moved.title,
+                            completedToday: moved.completed,
+                            lockedUntil: Date.now() + NINETY_DAYS_MS,
+                            streak: moved.completed ? 1 : 0,
+                            bestStreak: moved.completed ? 1 : 0
+                        });
+                        saveState();
+                        renderAll();
+                        showToast('🔒 تم نقل المهمة وتثبيتها لمدة 90 يوماً!');
+                        return;
+                    }
+
+                    const delBtn = e.target.closest('[data-delete-daily]');
+                    if (delBtn) {
+                        state.dailyTasks = state.dailyTasks.filter((t) => t.id !== delBtn.dataset.deleteDaily);
+                        saveState();
+                        renderAll();
+                    }
+                });
+
+                // مختبر محاكاة الحماس
+                document.getElementById('simCompleteDayBtn').addEventListener('click', () => {
+                    state.streak.current += 1;
+                    if (state.streak.current > state.streak.best) state.streak.best = state.streak.current;
+                    state.pinnedTasks.forEach((pt) => {
+                        pt.streak += 1;
+                        if (pt.streak > pt.bestStreak) pt.bestStreak = pt.streak;
+                    });
+                    saveState();
+                    renderAll();
+                    showToast(`🔥 تمت محاكاة يوم ملتزم! الحماس العام الآن: ${state.streak.current} يوم`);
+                });
+
+                document.getElementById('simMissDayBtn').addEventListener('click', () => {
+                    // المهمتان الإجباريتان تصفر حماستهما فوراً
+                    state.pinnedTasks.forEach((pt) => {
+                        pt.streak = 0;
+                        pt.completedToday = false;
+                    });
+                    const avail = getAvailableFreezes();
+                    if (state.streak.current > 0 && avail > 0) {
+                        state.streak.freezesUsed += 1;
+                        showToast('❄️ تجميد الحماس أنقذ سلسلتك العامة! بينما صُفّرت حماسة المهمتين الإجباريتين.');
+                    } else {
+                        state.streak.current = 0;
+                        showToast('⚠️ لا يوجد تجميد متاح: عاد الحماس العام والمهمتان الإجباريتان إلى 0.');
+                    }
+                    saveState();
+                    renderAll();
+                });
+
+                document.getElementById('simReach30Btn').addEventListener('click', () => {
+                    state.streak.current = Math.max(state.streak.current, 30);
+                    state.streak.best = Math.max(state.streak.best, 30);
+                    saveState();
+                    renderAll();
+                    showToast('🏅 مبروك! بالوصول لـ 30 يوماً انفتحت خانة تجميد الحماس الثانية!');
+                });
+
+                document.getElementById('simReach90Btn').addEventListener('click', () => {
+                    state.streak.current = Math.max(state.streak.current, 90);
+                    state.streak.best = Math.max(state.streak.best, 90);
+                    state.pinnedTasks.forEach((pt) => {
+                        pt.lockedUntil = Date.now() - 1000;
+                    });
+                    saveState();
+                    renderAll();
+                    showToast('👑 إنجاز أسطوري (90 يوماً)! انفتح التجميد الثالث وفُك قفل المهام الثابتة.');
+                });
+
+                // المحاسبة الذاتية
+                document.getElementById('saveAuditForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const noteEl = document.getElementById('auditNoteInput');
+                    const note = noteEl.value.trim();
+                    if (!note) {
+                        showToast('اكتب ملاحظة تقييمك الذاتي أولاً.');
+                        return;
+                    }
+                    const { percent } = getDailyStats();
+                    state.audits.unshift({
+                        date: new Date().toLocaleDateString('ar-SA'),
+                        percent,
+                        note
+                    });
+                    noteEl.value = '';
+                    state.points += 10;
+                    saveState();
+                    renderAll();
+                    showToast('✅ تم حفظ جلسة المحاسبة الذاتية (+10 نقاط)');
+                });
+
+                // المكافآت
+                document.getElementById('addRewardForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const titleEl = document.getElementById('rewardTitleInput');
+                    const costEl = document.getElementById('rewardCostInput');
+                    const title = titleEl.value.trim();
+                    const cost = parseInt(costEl.value, 10) || 50;
+                    if (!title) return;
+                    state.rewards.push({ id: 'r_' + Date.now(), title, cost });
+                    titleEl.value = '';
+                    saveState();
+                    renderAll();
+                    showToast('🎁 تمت إضافة المكافأة إلى قائمتك!');
+                });
+
+                document.getElementById('rewardsListContainer').addEventListener('click', (e) => {
+                    const claimBtn = e.target.closest('[data-claim-reward]');
+                    if (claimBtn) {
+                        const reward = state.rewards.find((r) => r.id === claimBtn.dataset.claimReward);
+                        if (!reward) return;
+                        if (state.points < reward.cost) {
+                            showToast(`تحتاج إلى ${reward.cost - state.points} نقطة إضافية للحصول على هذه المكافأة.`);
+                            return;
+                        }
+                        state.points -= reward.cost;
+                        saveState();
+                        renderAll();
+                        showToast(`🎉 استمتع بمكافأتك: ${reward.title}!`);
+                        return;
+                    }
+
+                    const delBtn = e.target.closest('[data-delete-reward]');
+                    if (delBtn) {
+                        state.rewards = state.rewards.filter((r) => r.id !== delBtn.dataset.deleteReward);
+                        saveState();
+                        renderAll();
+                    }
+                });
+
+                // إعدادات الخلفية والمظهر
+                document.getElementById('toggleAutoBgBtn').addEventListener('click', () => {
+                    state.appearance.autoByTasks = !state.appearance.autoByTasks;
+                    saveState();
+                    applyAppearanceAndWallpaper();
+                });
+
+                document.querySelectorAll('.wallpaper-preset-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state.appearance.autoByTasks = false;
+                        state.appearance.wallpaperPreset = btn.dataset.wallpaperPreset;
+                        saveState();
+                        applyAppearanceAndWallpaper();
+                    });
+                });
+
+                document.getElementById('customWallpaperInput').addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const maxDim = 512;
+                            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                            canvas.width = Math.round(img.width * scale);
+                            canvas.height = Math.round(img.height * scale);
+                            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                            state.appearance.customImageDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                            state.appearance.wallpaperPreset = 'custom';
+                            state.appearance.autoByTasks = false;
+                            saveState();
+                            applyAppearanceAndWallpaper();
+                            showToast('✅ تم اعتماد صورتك كأيقونة للتطبيق وحفظها!');
+                        };
+                        img.src = reader.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                document.getElementById('resetDefaultWallpaperBtn').addEventListener('click', () => {
+                    state.appearance.wallpaperPreset = 'neon_discipline';
+                    state.appearance.autoByTasks = false;
+                    saveState();
+                    applyAppearanceAndWallpaper();
+                    showToast('تمت استعادة أيقونة التزاماتي النيونية الافتراضية.');
+                });
+
+                // إعدادات قفل PIN
+                document.getElementById('setupPinBtn').addEventListener('click', () => openPinOverlay('setup'));
+                document.getElementById('headerLockNowBtn').addEventListener('click', () => openPinOverlay('unlock'));
+                document.getElementById('disablePinBtn').addEventListener('click', () => {
+                    state.pinCode = null;
+                    saveState();
+                    renderAll();
+                    showToast('تم إلغاء قفل الرمز السري.');
+                });
+                document.getElementById('cancelPinSetupBtn').addEventListener('click', () => {
+                    document.getElementById('pinLockOverlay').classList.add('hidden');
+                });
+                document.getElementById('pinBackspaceBtn').addEventListener('click', () => {
+                    pinBuffer = pinBuffer.slice(0, -1);
+                    updatePinDots();
+                });
+                document.querySelectorAll('.pin-key').forEach((btn) => {
+                    btn.addEventListener('click', () => handlePinDigit(btn.dataset.pinDigit));
+                });
+
+                // التصدير والاستيراد
+                document.getElementById('exportDataBtn').addEventListener('click', () => {
+                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `iltizamati-backup-${getTodayKey()}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('📥 تم تصدير النسخة الاحتياطية بنجاح');
+                });
+
+                document.getElementById('importDataInput').addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        try {
+                            const imported = JSON.parse(reader.result);
+                            state = { ...defaultState, ...imported };
+                            saveState();
+                            renderAll();
+                            showToast('✅ تمت استعادة بياناتك بنجاح!');
+                        } catch (_) {
+                            showToast('❌ ملف النسخة الاحتياطية غير صالح.');
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+            }
+
+            // تهيئة التطبيق المستقل (Manifest ديناميكي)
+            function initManifest() {
+                try {
+                    const iconUrl = getActiveBrandIconSrc();
+                    const manifest = {
+                        name: 'التزاماتي',
+                        short_name: 'التزاماتي',
+                        start_url: '.',
+                        display: 'standalone',
+                        background_color: '#07090e',
+                        theme_color: '#07090e',
+                        dir: 'rtl',
+                        lang: 'ar',
+                        icons: [
+                            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+                            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+                        ]
+                    };
+                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    const link = document.createElement('link');
+                    link.rel = 'manifest';
+                    link.href = URL.createObjectURL(blob);
+                    document.head.appendChild(link);
+                } catch (_) {}
+            }
+
+            // التشغيل عند اكتمال تحميل الصفحة
+            window.addEventListener('DOMContentLoaded', () => {
+                checkDailyRollover();
+                attachEvents();
+                renderAll();
+                initManifest();
+
+                if (state.pinCode) {
+                    openPinOverlay('unlock');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
